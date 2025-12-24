@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+.venv/
+
+# OS / Editor
+.DS_Store
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Data / Artifacts
+artifacts/
+*.parquet
+*.pq
+
+# Lean / Outputs
+*.log
+*.csv

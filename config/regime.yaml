@@ -1,0 +1,4 @@
+states: 3
+regime_features: [vol21, vol63, dispersion, corr_proxy, trend]
+model: hmm
+seed: 7

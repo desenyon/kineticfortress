@@ -1,0 +1,5 @@
+price_min: 5.0
+adv_min: 2000000.0
+adv_lookback: 21
+min_history: 252
+base_universe: []

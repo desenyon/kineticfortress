@@ -1,0 +1,11 @@
+pandas
+numpy
+pyarrow
+scipy
+scikit-learn
+hmmlearn
+pyyaml
+matplotlib
+plotly
+typing-extensions
+pytest

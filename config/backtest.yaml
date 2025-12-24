@@ -1,0 +1,9 @@
+rebalance: weekly
+gross_leverage: 1.0
+max_weight: 0.02
+long_short_decile: 0.1
+train_years: 3
+val_months: 6
+horizon_days: 5
+ridge_alpha: 10.0
+abs_weight_cap: 1.5
