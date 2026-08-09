@@ -106,3 +106,72 @@ Coverage: no-lookahead signals, universe as-of gating, target net/gross rules, p
 - Deterministic seeds in synthetic generator, regime model, ridge.
 - Pure CLI workflow; artifacts regenerate from configs and data.
 - Generated files live under artifacts/ (gitignored).
+
+<!-- architecture-atlas-v5:start -->
+## Architecture Atlas v5
+
+These editable Mermaid diagrams mirror the [Notion architecture dossier](https://app.notion.com/p/3b467342e8c181d996fffc62b1d8d8d1?pvs=204).
+
+### 1. Research anatomy
+
+```mermaid
+flowchart LR
+  UNIV["As-of universe gate"] --> ADJ["Point-in-time data adjustment layer"] --> FEAT["Feature library<br>momentum, reversal, low-vol, trend, quality"]
+  FEAT --> XSEC["Cross-sectional standardizer"]
+  XSEC --> REGF["Regime feature builder"] --> REG["HMM / KMeans posterior state model"]
+  XSEC --> FOLD["Walk-forward fold scheduler"] --> RIDGE["Regime-specific ridge ensemble"]
+  REG --> COMB["Posterior-weighted prediction combiner"]
+  RIDGE --> COMB
+  COMB --> RANK["Rank + market/sector neutralization"] --> CAPS["Gross/net/risk caps"] --> TURN["Turnover optimizer"]
+  TURN --> LEAN["QuantConnect Lean bridge"] --> FILL["Orders, fills, slippage and attribution"]
+  FILL --> RUN[("Run manifest + fold/model/regime diagnostics")]
+```
+
+### 2. Walk-forward wiring
+
+```mermaid
+flowchart TB
+  DATA["Versioned parquet + dated universe membership"] --> SPLIT["Define train, validation and evaluation windows"]
+  SPLIT --> ASSERT{"Windows non-overlapping and all inputs as-of?"}
+  ASSERT -->|no| FAIL["Reject fold"]
+  ASSERT -->|yes| TRAINREG["Fit regime model on training history"] --> TRAINALPHA["Fit ridge models inside training fold"]
+  TRAINALPHA --> PRED["Predict evaluation period without refit"]
+  TRAINREG --> PRED
+  PRED --> TARGET["Rank, neutralize, cap and scale targets"] --> CHECK["Assert gross/net/exposure constraints"] --> EXEC["Schedule Lean orders with turnover controls"]
+  EXEC --> EVAL["Record fills, costs, attribution and regime state"] --> NEXT["Advance fold"] --> SPLIT
+```
+
+### 3. Runtime narrative
+
+```mermaid
+sequenceDiagram
+  participant D as Point-in-time Data
+  participant F as Features
+  participant R as Regime Model
+  participant A as Alpha Model
+  participant T as Target Builder
+  participant L as Lean Execution
+  D->>F: dated universe, adjusted observations and as-of metadata
+  F->>R: market/regime feature matrix
+  F->>A: standardized cross-sectional signals
+  A->>A: train only inside historical fold
+  R-->>A: regime posterior weights
+  A->>T: posterior-weighted expected alpha
+  T->>T: rank, neutralize, cap and control turnover
+  T->>L: daily targets and assumptions
+  L-->>T: orders, fills, slippage and realized exposure
+  L->>L: persist attribution, diagnostics and immutable run manifest
+```
+
+### 4. Reliability model
+
+```mermaid
+stateDiagram-v2
+  [*] --> DATA_READY
+  DATA_READY --> FOLD_TRAIN --> REGIME_FIT --> ALPHA_FIT --> PREDICT --> TARGETS --> EXECUTE --> EVALUATE --> ADVANCE_FOLD
+  DATA_READY --> REJECTED: timestamp or universe violation
+  TARGETS --> REJECTED: constraint failure
+  ADVANCE_FOLD --> FOLD_TRAIN
+```
+
+<!-- architecture-atlas-v5:end -->
